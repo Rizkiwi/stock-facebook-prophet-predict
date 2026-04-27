@@ -176,7 +176,8 @@ GRAY  = "#6b7280"
 @st.cache_data
 def load_data(file) -> pd.DataFrame:
     if file is None:
-        df = pd.read_csv("Sample_-_Superstore.csv", encoding="latin1")
+        return None
+    # df = pd.read_csv("Sample_-_Superstore.csv", encoding="latin1")
     else:
         df = pd.read_csv(file, encoding="latin1")
     df["Order Date"] = pd.to_datetime(df["Order Date"], dayfirst=False)
@@ -189,7 +190,18 @@ def load_data(file) -> pd.DataFrame:
 with st.sidebar:
     st.markdown("## 📊 Sales Forecasting")
     st.markdown("---")
+    st.markdown("### 📥 Download Contoh Dataset")
+    # st.markdown("### 📥 Download Contoh Dataset")
 
+    with open("sample_superstore.csv", "rb") as f:
+        st.download_button(
+            label="📄 Download Sample CSV",
+            data=f,
+            file_name="sample_superstore.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+        
     uploaded = st.file_uploader(
         "Upload CSV Kamu",
         type=["csv"],
@@ -197,8 +209,19 @@ with st.sidebar:
     )
 
     try:
+        # df_raw = load_data(uploaded)
         df_raw = load_data(uploaded)
 
+        if df_raw is None:
+            st.markdown("""
+            <div class="alert-warning">
+            📂 Belum ada data yang diinput.<br>
+            Silakan upload file CSV untuk mulai analisis.
+            </div>
+            """, unsafe_allow_html=True)
+
+            data_ok = False
+            df = pd.DataFrame()
         # ── DATA PREVIEW (hanya saat upload) ──
         if uploaded is not None:
             st.markdown("---")
